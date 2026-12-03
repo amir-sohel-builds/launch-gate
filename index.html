@@ -34,7 +34,7 @@ h1{font-size:clamp(34px,6vw,60px);line-height:1.05;letter-spacing:-.03em;margin:
 .verdict{font-weight:650;font-size:15px;letter-spacing:.04em;opacity:0;transition:opacity .4s;white-space:nowrap;font-variant-numeric:tabular-nums}
 .verdict.on{opacity:1}
 .verdict.GO{color:var(--go)}.verdict.NOGO{color:var(--no)}
-.cells{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}
+.cells{display:grid;grid-template-columns:repeat(13,1fr);gap:6px}
 .c{aspect-ratio:1/1;border-radius:6px;background:var(--cell);border:0;padding:0;cursor:default;transition:background .25s,transform .25s;position:relative}
 .c.p{background:var(--pass);transform:scale(1)}
 .c.f{background:var(--no)}
@@ -57,7 +57,7 @@ footer a{color:var(--fg)}
 footer p{margin:0 0 12px}
 .replay{margin:22px 0 0}
 @media (max-width:640px){
-  .cells{grid-template-columns:repeat(6,1fr)}
+  .cells{grid-template-columns:repeat(7,1fr)}
   .top{flex-direction:column;gap:4px}
   .verdict{align-self:flex-start}
   h1{margin-top:28px}
@@ -70,7 +70,7 @@ footer p{margin:0 0 12px}
 <header><a href="https://amir-sohel-builds.github.io/">Amir Sohel</a><button class="btn" id="theme" aria-label="Toggle dark mode">Dark</button></header>
 
 <h1>The Launch Gate, live.</h1>
-<p class="sub">Four sample agents, twelve blocking checks each. The verdicts below come from the real checker and the real eval suite in <a href="https://github.com/amir-sohel-builds/agent-skills" style="color:inherit">agent-skills</a>, re-run on a schedule.</p>
+<p class="sub">Four sample agents, thirteen blocking checks each. The verdicts below come from the real checker and the real eval suite in <a href="https://github.com/amir-sohel-builds/agent-skills" style="color:inherit">agent-skills</a>, re-run on a schedule.</p>
 
 <div class="stats" id="stats"></div>
 <div id="lanes"></div>
@@ -91,7 +91,8 @@ footer p{margin:0 0 12px}
 (function(){
 var D=window.GATE_DATA;
 if(!D){document.getElementById('lanes').textContent='Data not loaded.';return}
-var NAMES=["Owner named","Sources listed","Refuses without a source","Eval suite exists","Pass rate meets threshold","One-step rollback","Prompts versioned","Monthly cost cap","Human approval on writes","Runs with caller's permissions","Logs and traces","Privacy review if PII"];
+var NAMES=["Owner named","Sources listed","Refuses without a source","Eval suite exists","Pass rate meets threshold","One-step rollback","Prompts versioned","Monthly cost cap","Human approval on writes","Runs with caller's permissions","Logs and traces","Privacy review if PII","Prompt-injection tested"];
+var N=(D.agents[0]&&D.agents[0].total)||NAMES.length;
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var root=document.documentElement;
 try{var t=localStorage.getItem('lg-theme');if(t)root.setAttribute('data-theme',t)}catch(e){}
@@ -124,7 +125,7 @@ D.agents.forEach(function(a,ai){
   lane.querySelector('.purpose').textContent=a.purpose;
   var cells=lane.querySelector('.cells');
   var cs=[];
-  for(var i=0;i<12;i++){var c=document.createElement('button');c.className='c';c.type='button';c.setAttribute('aria-label','A'+(i+1)+' '+NAMES[i]);c.dataset.i=i;cells.appendChild(c);cs.push(c)}
+  for(var i=0;i<N;i++){var c=document.createElement('button');c.className='c';c.type='button';c.setAttribute('aria-label','A'+(i+1)+' '+NAMES[i]);c.dataset.i=i;cells.appendChild(c);cs.push(c)}
   lanes.appendChild(lane);
   var s={a:a,lane:lane,cs:cs,fails:{},go:go,why:lane.querySelector('.why'),verdict:lane.querySelector('.verdict'),broken:{}};
   a.blocking.forEach(function(b){s.fails[b.id]=b.reason});
@@ -151,7 +152,7 @@ function failsOf(s){var f={},k;for(k in s.fails)f[k]=s.fails[k];for(k in s.broke
 function settle(s){
   var f=failsOf(s),n=Object.keys(f).length,ok=n===0;
   s.verdict.className='verdict on '+(ok?'GO':'NOGO');
-  s.verdict.textContent=(ok?'GO':'NO-GO')+' · '+(12-n)+'/12';
+  s.verdict.textContent=(ok?'GO':'NO-GO')+' · '+(N-n)+'/'+N;
   var first=Object.keys(f)[0];
   s.why.className='why'+(ok?' ok':'');
   s.why.innerHTML=ok?'<b>Every blocking check passes.</b>':'<b>'+first+'</b> '+esc(f[first])+(n>1?' <span>and '+(n-1)+' more</span>':'');
@@ -185,7 +186,7 @@ function run(){
         c.dataset.was=bad?'1':'';
       },base+i*110));
     });
-    timers.push(setTimeout(function(){settle(s)},base+12*110+120));
+    timers.push(setTimeout(function(){settle(s)},base+N*110+120));
   });
 }
 document.getElementById('replay').onclick=run;
