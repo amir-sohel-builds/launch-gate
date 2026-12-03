@@ -1,6 +1,6 @@
 # Launch Gate, live
 
-Four sample AI agents run through the 12 blocking launch checks from [agent-skills](https://github.com/amir-sohel-builds/agent-skills). The page replays the latest real results.
+Four sample AI agents run through the 13 blocking launch checks from [agent-skills](https://github.com/amir-sohel-builds/agent-skills). The page replays the latest real results.
 
 Nothing is mocked. `tools/run_gate.py` loads the actual checker, runs the actual eval suite, and writes `data/`. A GitHub Action does that every six hours and commits the result.
 

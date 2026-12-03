@@ -70,6 +70,7 @@ def main():
             mut("Drop the owner", lambda m: m.__setitem__("owner", ""))
             mut("Lower the pass rate to 85%", lambda m: m["eval"].__setitem__("pass_rate", 85))
             mut("Remove the cost cap", lambda m: m.__setitem__("cost_cap_monthly", 0))
+            mut("Skip prompt-injection testing", lambda m: m.__setitem__("injection_tested", False))
         agents.append({
             "breaks": breaks,
             "name": spec.get("name", "unnamed agent"),
